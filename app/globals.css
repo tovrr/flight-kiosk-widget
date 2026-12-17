@@ -26,6 +26,14 @@ body {
   touch-action: manipulation;
 }
 
+/* Visible keyboard focus (WCAG 2.4.7 / 1.4.11): a dark inner ring plus a yellow
+   outer ring, so it reads on both the black chrome and the white cards. */
+:focus-visible {
+  outline: 3px solid var(--color-flash-yellow);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-flash-black);
+}
+
 /* Disable double-tap zoom and iOS rubber-banding on the tablet kiosk. */
 * {
   -webkit-tap-highlight-color: transparent;

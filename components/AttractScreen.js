@@ -15,14 +15,15 @@ export default function AttractScreen({ onStart }) {
     <button
       type="button"
       onClick={onStart}
+      autoFocus
       aria-label={t("attract.cta")}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-10 bg-flash-black text-center"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-10 bg-flash-black px-6 text-center focus-visible:shadow-none focus-visible:[outline-offset:-10px]"
     >
       <div className="flex items-center gap-4">
         <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-flash-yellow">
           <Plane className="h-9 w-9 text-flash-black" strokeWidth={2.5} />
         </span>
-        <h1 className="text-6xl font-black tracking-tight md:text-7xl">
+        <h1 className="text-5xl font-black tracking-tight sm:text-6xl md:text-7xl">
           <span className="text-white">{BRAND_PREFIX}</span>
           <span className="text-flash-yellow">{BRAND_SUFFIX}</span>
         </h1>

@@ -19,6 +19,38 @@ import KioskQR from "./KioskQR";
 import AttractScreen from "./AttractScreen";
 
 /**
+ * Kiosk header: brand + shop badge. On a 320-375 px phone the badge can carry
+ * a long shop code, so it shrinks and truncates instead of overflowing.
+ *
+ * @param {{ shopRef: string, isTracked: boolean }} props
+ */
+export function KioskHeader({ shopRef, isTracked }) {
+  return (
+    <header className="flex shrink-0 items-center justify-between gap-3 border-b-4 border-flash-yellow px-4 py-4 sm:px-8 sm:py-5">
+      <div className="flex shrink-0 items-center gap-3">
+        <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-flash-yellow">
+          <Plane className="h-6 w-6 text-flash-black" strokeWidth={2.5} />
+        </span>
+        <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+          <span className="text-white">{BRAND_PREFIX}</span>
+          <span className="text-flash-yellow">{BRAND_SUFFIX}</span>
+        </h1>
+      </div>
+
+      {isTracked && (
+        <span
+          title={shopRef}
+          className="flex min-w-0 items-center gap-2 rounded-full bg-flash-yellow/10 px-4 py-2 text-sm font-semibold uppercase tracking-wide text-flash-yellow"
+        >
+          <MapPin className="h-4 w-4 shrink-0" />
+          <span className="truncate">{shopRef}</span>
+        </span>
+      )}
+    </header>
+  );
+}
+
+/**
  * Full-page kiosk screen. Orchestrates:
  *  - reading the shop ref (tracking),
  *  - the marked Travelpayouts widget,
@@ -52,26 +84,9 @@ export default function KioskScreen() {
   }
 
   return (
-    <main className="flex h-screen w-screen flex-col overflow-hidden bg-flash-black">
+    <main className="flex h-dvh w-full flex-col overflow-hidden bg-flash-black">
       {/* Header */}
-      <header className="flex shrink-0 items-center justify-between border-b-4 border-flash-yellow px-8 py-5">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-flash-yellow">
-            <Plane className="h-6 w-6 text-flash-black" strokeWidth={2.5} />
-          </span>
-          <h1 className="text-3xl font-black tracking-tight">
-            <span className="text-white">{BRAND_PREFIX}</span>
-            <span className="text-flash-yellow">{BRAND_SUFFIX}</span>
-          </h1>
-        </div>
-
-        {isTracked && (
-          <span className="flex items-center gap-2 rounded-full bg-flash-yellow/10 px-4 py-2 text-sm font-semibold uppercase tracking-wide text-flash-yellow">
-            <MapPin className="h-4 w-4" />
-            {shopRef}
-          </span>
-        )}
-      </header>
+      <KioskHeader shopRef={shopRef} isTracked={isTracked} />
 
       {/* Body: widget + continuity QR. Internally scrollable so the widget is
           never clipped on small screens (hotels checkbox / Search button).
@@ -97,7 +112,7 @@ export default function KioskScreen() {
           {resultsHref && (
             <a
               href={resultsHref}
-              className="flex items-center gap-2 rounded-full bg-flash-yellow px-6 py-3 text-sm font-black uppercase tracking-wide text-flash-black transition active:scale-95 md:text-base"
+              className="flex min-h-11 items-center gap-2 rounded-full bg-flash-yellow px-6 py-3 text-sm font-black uppercase tracking-wide text-flash-black transition active:scale-95 md:text-base"
             >
               <Sparkles className="h-5 w-5" strokeWidth={2.5} />
               {t("popular.flights")}
@@ -111,7 +126,7 @@ export default function KioskScreen() {
       </section>
 
       {/* Minimal footer */}
-      <footer className="shrink-0 px-8 py-4 text-center text-xs uppercase tracking-widest text-white/30">
+      <footer className="shrink-0 px-4 py-4 text-center text-xs uppercase tracking-widest text-white/60 sm:px-8">
         {BRAND_NAME} · {t("footer.tagline")}
       </footer>
     </main>

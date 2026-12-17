@@ -106,21 +106,35 @@ export default function TravelWidget({ shopRef }) {
         </div>
       )}
 
-      {failed && (
-        <div className="mx-auto flex w-full max-w-md flex-col items-center gap-3 rounded-2xl bg-white/95 p-8 text-center text-flash-black">
-          <WifiOff className="h-9 w-9" strokeWidth={2} />
-          <p className="text-lg font-black">{t("offline.title")}</p>
-          <p className="text-sm text-black/60">{t("offline.body")}</p>
-          <button
-            type="button"
-            onClick={() => setAttempt((n) => n + 1)}
-            className="mt-1 flex items-center gap-2 rounded-full bg-flash-black px-6 py-3 text-sm font-black uppercase tracking-wide text-white transition active:scale-95"
-          >
-            <RotateCw className="h-4 w-4" />
-            {t("offline.retry")}
-          </button>
-        </div>
-      )}
+      {failed && <OfflineFallback onRetry={() => setAttempt((n) => n + 1)} />}
+    </div>
+  );
+}
+
+/**
+ * Fallback shown when the widget cannot load. `role="alert"` makes assistive
+ * tech announce it (the failure is otherwise only visible); the retry button
+ * keeps a 44 px minimum touch target.
+ *
+ * @param {{ onRetry: () => void }} props
+ */
+export function OfflineFallback({ onRetry }) {
+  return (
+    <div
+      role="alert"
+      className="mx-auto flex w-full max-w-md flex-col items-center gap-3 rounded-2xl bg-white/95 p-8 text-center text-flash-black"
+    >
+      <WifiOff className="h-9 w-9" strokeWidth={2} />
+      <p className="text-lg font-black">{t("offline.title")}</p>
+      <p className="text-sm text-black/60">{t("offline.body")}</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-1 flex min-h-11 min-w-11 items-center gap-2 rounded-full bg-flash-black px-6 py-3 text-sm font-black uppercase tracking-wide text-white transition active:scale-95"
+      >
+        <RotateCw className="h-4 w-4" />
+        {t("offline.retry")}
+      </button>
     </div>
   );
 }

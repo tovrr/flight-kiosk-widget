@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { Plane, MapPin, Sparkles } from "lucide-react";
 import { useShopRef } from "@/lib/useShopRef";
+import { buildResultsHref } from "@/lib/bookingLinks";
 import { useIdleTimer } from "@/lib/useIdleTimer";
 import { useWakeLock } from "@/lib/useWakeLock";
 import {
@@ -11,7 +12,6 @@ import {
   BRAND_PREFIX,
   BRAND_SUFFIX,
   BRAND_NAME,
-  RESULTS_URL,
 } from "@/lib/config";
 import { t } from "@/lib/i18n";
 import TravelWidget from "./TravelWidget";
@@ -27,6 +27,7 @@ import AttractScreen from "./AttractScreen";
  */
 export default function KioskScreen() {
   const shopRef = useShopRef();
+  const resultsHref = buildResultsHref(shopRef);
   const isTracked = shopRef && shopRef !== DEFAULT_REF;
 
   // Attract screen shown on start and after inactivity.
@@ -93,11 +94,9 @@ export default function KioskScreen() {
               sub_id for tracking. Same-tab on purpose — new tabs trap the
               customer and are blocked by kiosk browsers; the results page
               (RESULTS_URL) should offer a way back. Hidden if not configured. */}
-          {RESULTS_URL && (
+          {resultsHref && (
             <a
-              href={`${RESULTS_URL}${
-                RESULTS_URL.includes("?") ? "&" : "?"
-              }sub_id=${encodeURIComponent(shopRef || DEFAULT_REF)}`}
+              href={resultsHref}
               className="flex items-center gap-2 rounded-full bg-flash-yellow px-6 py-3 text-sm font-black uppercase tracking-wide text-flash-black transition active:scale-95 md:text-base"
             >
               <Sparkles className="h-5 w-5" strokeWidth={2.5} />

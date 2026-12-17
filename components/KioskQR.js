@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "react-qr-code";
 import { Smartphone } from "lucide-react";
-import { DEFAULT_REF, SITE_URL } from "@/lib/config";
+import { buildQrUrl } from "@/lib/bookingLinks";
 import { t } from "@/lib/i18n";
 
 /**
@@ -19,14 +19,10 @@ export default function KioskQR({ shopRef }) {
 
   useEffect(() => {
     // Canonical (prod) base if defined, otherwise the current kiosk origin.
-    const base = SITE_URL || window.location.origin;
-    const target = new URL(base);
-    target.pathname = "/";
-    target.searchParams.set("ref", shopRef || DEFAULT_REF);
     // Client-only URL (origin fallback) built post-hydration on purpose — see
     // useShopRef for the same SSR-safe rationale.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setUrl(target.toString());
+    setUrl(buildQrUrl(shopRef, window.location.origin));
   }, [shopRef]);
 
   return (

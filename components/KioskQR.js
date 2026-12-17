@@ -10,7 +10,8 @@ import { t } from "@/lib/i18n";
  * QR code pointing at the canonical production URL (SITE_URL) while preserving
  * the shop `?ref=`, so the customer can continue booking on their phone without
  * breaking tracking — and without encoding a throwaway preview URL.
- * Falls back to the current origin when SITE_URL is unset.
+ * Falls back to the current origin when SITE_URL is unset or invalid (not an
+ * absolute http(s) URL).
  *
  * @param {{ shopRef: string }} props
  */

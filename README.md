@@ -152,7 +152,7 @@ by third-party sites (every other route stays `X-Frame-Options: SAMEORIGIN`).
 | `NEXT_PUBLIC_BRAND_SUFFIX` | | `Kiosk` | Brand name, second tone (accent). |
 | `NEXT_PUBLIC_COLOR_PRIMARY` | | `#0A0A0A` | Widget primary colour. |
 | `NEXT_PUBLIC_COLOR_ACCENT` | | `#FFE800` | Widget accent colour. |
-| `NEXT_PUBLIC_SITE_URL` | | current origin | Canonical URL for the mobile-continue QR. |
+| `NEXT_PUBLIC_SITE_URL` | | current origin | Canonical absolute `http(s)://` URL for the mobile-continue QR. Unset or invalid (e.g. no `https://`) → the current origin is used. |
 | `NEXT_PUBLIC_RESULTS_URL` | | — | Full URL for the "Popular flights" button (hidden if empty). |
 | `NEXT_PUBLIC_LOCALE` | | `en` | Widget / page language. |
 | `NEXT_PUBLIC_CURRENCY` | | `usd` | Widget currency. |

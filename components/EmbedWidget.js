@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "next/navigation";
-import { sanitizeRef } from "@/lib/config";
+import { resolveShopRef } from "@/lib/resolveShopRef";
 import TravelWidget from "./TravelWidget";
 
 /**
@@ -15,7 +15,9 @@ import TravelWidget from "./TravelWidget";
  */
 export default function EmbedWidget() {
   const params = useSearchParams();
-  const shopRef = sanitizeRef(params.get("ref") || "");
+  const urlRef = params.get("ref");
+  // Same resolution as the kiosk: a malformed code is normalised with a warning.
+  const shopRef = useMemo(() => resolveShopRef({ urlRef }).ref, [urlRef]);
   const rootRef = useRef(null);
 
   useEffect(() => {

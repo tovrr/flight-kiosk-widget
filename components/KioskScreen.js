@@ -84,6 +84,22 @@ export default function KioskScreen() {
   }
 
   return (
+    <KioskView
+      shopRef={shopRef}
+      isTracked={isTracked}
+      resultsHref={resultsHref}
+      sessionKey={sessionKey}
+    />
+  );
+}
+
+/**
+ * The booking screen shown once the attract screen is dismissed.
+ *
+ * @param {{ shopRef: string, isTracked: boolean, resultsHref?: string | null, sessionKey: number }} props
+ */
+export function KioskView({ shopRef, isTracked, resultsHref, sessionKey }) {
+  return (
     <main className="flex h-dvh w-full flex-col overflow-hidden bg-flash-black">
       {/* Header */}
       <KioskHeader shopRef={shopRef} isTracked={isTracked} />

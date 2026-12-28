@@ -30,17 +30,43 @@
     "width:100%;border:0;overflow:hidden;display:block;height:260px;max-width:960px;margin:0 auto;";
 
   var targetSel = script.getAttribute("data-target");
-  var mount = targetSel ? document.querySelector(targetSel) : null;
-  if (mount) mount.appendChild(iframe);
-  else if (script.parentNode)
-    script.parentNode.insertBefore(iframe, script.nextSibling);
 
-  // Auto-resize from the widget's height messages (same-origin only).
+  // The requested element, or null: missing, not parsed yet, invalid selector.
+  function findTarget() {
+    if (!targetSel) return null;
+    try {
+      var el = document.querySelector(targetSel);
+      return el && !inHead(el) ? el : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Nothing is displayed inside <head>.
+  function inHead(el) {
+    return !!document.head && document.head.contains(el);
+  }
+
+  function mount() {
+    var target = findTarget();
+    if (target) target.appendChild(iframe);
+    else if (script.parentNode && !inHead(script))
+      script.parentNode.insertBefore(iframe, script.nextSibling);
+    else document.body.appendChild(iframe);
+  }
+
+  // The place to mount may still be further down the page.
+  var tooEarly = targetSel ? !findTarget() : inHead(script);
+  if (tooEarly && document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", mount);
+  else mount();
+
+  // Auto-resize from the height messages of this widget's own iframe.
   window.addEventListener("message", function (e) {
-    if (e.origin !== origin) return;
+    if (e.origin !== origin || e.source !== iframe.contentWindow) return;
     var d = e.data || {};
-    if (d.type === "flightkiosk:height" && typeof d.height === "number") {
-      iframe.style.height = Math.max(200, d.height) + "px";
+    if (d.type === "flightkiosk:height" && typeof d.height === "number" && isFinite(d.height)) {
+      iframe.style.height = Math.min(2000, Math.max(200, d.height)) + "px";
     }
   });
 })();

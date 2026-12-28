@@ -195,3 +195,78 @@ describe("/embed height", () => {
     expect(messages).toEqual([2000]);
   });
 });
+
+describe("/embed height while content is moving", () => {
+  /**
+   * One screen refresh at a time. The host applies each height `lag` refreshes
+   * after it was sent, as a real page does. Returns the frame heights seen.
+   */
+  function play(lag, ticks, change = () => {}) {
+    const seen = [];
+    const asked = Array(lag).fill(messages.at(-1));
+    for (let tick = 0; tick < ticks; tick++) {
+      change(tick);
+      asked.push(messages.at(-1));
+      const height = Math.max(200, asked.shift());
+      if (height !== win.innerHeight) {
+        win.innerHeight = height;
+        win.listeners.resize?.forEach((listener) => listener());
+      }
+      frames.splice(0).forEach((frame) => frame());
+      notify("resize");
+      seen.push(win.innerHeight);
+    }
+    return seen;
+  }
+
+  const linear = (t) => t;
+  const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2);
+  const STEPS = 18;
+
+  for (const [name, ease] of Object.entries({ linear, easeInOut })) {
+    for (const lag of [1, 2]) {
+      it(`follows a block that grows then shrinks (${name}, ${lag} late)`, () => {
+        let height = 236;
+        mount(box({ height: () => height }));
+        const go = (from, to) =>
+          play(lag, 60, (tick) => (height = from + (to - from) * ease(Math.min(1, (tick + 1) / STEPS))));
+
+        const growing = go(236, 536);
+        expect(growing.at(-1)).toBe(536);
+        expect(growing).toEqual([...growing].sort((a, b) => a - b)); // no flicker
+
+        const shrinking = go(536, 236);
+        expect(shrinking.at(-1)).toBe(236);
+        expect(shrinking).toEqual([...shrinking].sort((a, b) => b - a));
+      });
+    }
+  }
+
+  for (const lag of [1, 2]) {
+    // 100vh alone, with a border, and pushed down by a header.
+    for (const extra of [0, 1, 60]) {
+      it(`leaves out a real 100vh element (+${extra}px, ${lag} late)`, () => {
+        const root = box({ height: 236 });
+        const overlay = box({ position: "absolute", height: (frame) => frame + extra });
+        mount(root);
+        const menu = box({ position: "absolute", top: 68, height: 380 });
+        play(lag, 60, (tick) => {
+          if (tick === 0) {
+            root.children.push(menu, overlay);
+            notify("mutation");
+          }
+        });
+        expect(win.innerHeight).toBe(448);
+        play(lag, 60, (tick) => {
+          if (tick === 0) {
+            root.children.shift();
+            notify("mutation");
+          }
+        });
+        expect(win.innerHeight).toBe(236);
+        expect(Math.max(...messages)).toBeLessThanOrEqual(448 + 2 * extra);
+        expect(frames).toEqual([]); // and stops measuring
+      });
+    }
+  }
+});

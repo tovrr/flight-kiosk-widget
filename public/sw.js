@@ -47,11 +47,29 @@ async function cacheFile(cache, url) {
 
 // Files first, page last: until the new page is complete, the previous copy
 // stays in place. An incomplete page is only kept when there is nothing better.
-async function storeShell(res) {
+// Once a complete page is in place, whatever it does not use (older builds) goes.
+async function replaceShell(res) {
   const html = await res.clone().text();
   const cache = await caches.open(CACHE_VERSION);
-  const cached = await Promise.all(shellFiles(html).map((url) => cacheFile(cache, url)));
-  if (cached.every(Boolean) || !(await cache.match(SHELL))) await cache.put(SHELL, res);
+  const files = shellFiles(html);
+  const cached = await Promise.all(files.map((url) => cacheFile(cache, url)));
+  const complete = cached.every(Boolean);
+  if (!complete && (await cache.match(SHELL))) return;
+  await cache.put(SHELL, res);
+  if (!complete) return;
+
+  const used = new Set([new URL(SHELL, self.location.origin).href, ...files]);
+  const old = (await cache.keys()).filter((request) => !used.has(request.url));
+  await Promise.all(old.map((request) => cache.delete(request)));
+}
+
+// One at a time: two tabs on different builds must not delete each other's
+// files halfway through.
+let lastStore = Promise.resolve();
+function storeShell(res) {
+  const store = lastStore.then(() => replaceShell(res));
+  lastStore = store.catch(() => {});
+  return store;
 }
 
 async function install() {
@@ -91,42 +109,26 @@ self.addEventListener("fetch", (event) => {
   // Aviasales…) falls through to the network and is never cached.
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  // Navigations: network-first (fresh HTML when online) with cache fallback so
-  // the shell still loads offline. Only the kiosk page itself updates the shell;
-  // `?ref=` is read from the address bar, so one copy serves every shop.
+  // Kiosk page: network-first (fresh HTML when online) with cache fallback so
+  // the shell still loads offline. `?ref=` is read from the address bar, so one
+  // copy serves every shop. Other pages are left to the browser: offline, a
+  // partner's /embed frame must never show the whole kiosk instead.
   if (request.mode === "navigate") {
+    if (url.pathname !== SHELL) return;
     const response = fetch(request);
-    if (url.pathname === SHELL) {
-      event.waitUntil(
-        response
-          .then((res) => (isCacheable(res) ? storeShell(res.clone()) : undefined))
-          .catch(() => {})
-      );
-    }
+    event.waitUntil(
+      response
+        .then((res) => (isCacheable(res) ? storeShell(res.clone()) : undefined))
+        .catch(() => {})
+    );
     event.respondWith(response.catch(async () => (await fromCache(SHELL)) || Response.error()));
     return;
   }
 
-  // Hashed static assets: cache-first (immutable), backfilling the cache.
+  // Hashed static assets: cache-first (immutable). Only storeShell writes to the
+  // cache, so it holds the files of the stored page and nothing piles up.
   if (isStatic(url)) {
-    event.respondWith(
-      fromCache(request).then(
-        (cached) =>
-          cached ||
-          fetch(request).then((res) => {
-            if (isCacheable(res)) {
-              const copy = res.clone();
-              event.waitUntil(
-                caches
-                  .open(CACHE_VERSION)
-                  .then((cache) => cache.put(request, copy))
-                  .catch(() => {})
-              );
-            }
-            return res;
-          })
-      )
-    );
+    event.respondWith(fromCache(request).then((cached) => cached || fetch(request)));
     return;
   }
 

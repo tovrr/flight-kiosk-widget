@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "next/navigation";
+import { reportEmbedHeight } from "@/lib/embedHeight";
 import { resolveShopRef } from "@/lib/resolveShopRef";
 import TravelWidget from "./TravelWidget";
 
@@ -30,14 +31,7 @@ export default function EmbedWidget() {
     if (!el) return;
 
     // Report content height to the embedding page for auto-resize.
-    const post = () => {
-      const height = Math.ceil(el.getBoundingClientRect().height);
-      window.parent?.postMessage({ type: "flightkiosk:height", height }, "*");
-    };
-    post();
-    const observer = new ResizeObserver(post);
-    observer.observe(el);
-    return () => observer.disconnect();
+    return reportEmbedHeight(el);
   }, []);
 
   return (
